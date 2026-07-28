@@ -1,0 +1,7 @@
+data/
+*.db
+*.db-*
+config.yaml
+bailing
+bailing.exe
+.git

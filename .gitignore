@@ -1,0 +1,28 @@
+# 百灵写作 - 后端
+node_modules/
+backend/data/
+backend/bailing
+backend/bailing.exe
+backend/*.db
+backend/*.db-*
+backend/config.yaml
+backend/.env
+
+# Flutter / 前端
+frontend/build/
+frontend/.dart_tool/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/ios/Pods/
+frontend/linux/build/
+frontend/macos/Flutter/ephemeral/
+frontend/windows/build/
+
+# 通用
+.DS_Store
+*.log
+.env
+.idea/
+.vscode/

@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  bailing:
+    build: ./backend
+    image: bailing-writer:latest
+    container_name: bailing-writer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # 数据持久化（数据库 + 上传文件都在 data 目录）
+      - ./data:/app/data
+      # 配置文件（首次部署：cp backend/config.yaml.example ./config.yaml 再修改）
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      # 也可用环境变量覆盖 config.yaml
+      - BAILING_AUTH_TOKEN=change-this-to-your-secret-token
+      - BAILING_JWT_SECRET=change-this-to-another-secret
+      - BAILING_PORT=8080
+      - BAILING_DB_PATH=/app/data/bailing.db
+      - BAILING_DATA_DIR=/app/data
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

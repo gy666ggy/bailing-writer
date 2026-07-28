@@ -1,0 +1,106 @@
+name: Build Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build backend (Linux amd64)
+        run: |
+          cd backend
+          export GOPROXY=https://goproxy.cn,direct
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o bailing-linux-amd64 ./cmd/server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-linux
+          path: backend/bailing-linux-amd64
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+      - name: Generate Android platform files
+        run: |
+          cd frontend
+          flutter config --enable-android
+          flutter create . --platforms=android --org=com.bailing --project-name=bailing_writer
+      - name: Build APK
+        run: |
+          cd frontend
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: frontend/build/app/outputs/flutter-apk/app-release.apk
+
+  build-windows:
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+      - name: Generate Windows platform files
+        run: |
+          cd frontend
+          flutter config --enable-windows
+          flutter create . --platforms=windows --org=com.bailing --project-name=bailing_writer
+      - name: Build Windows
+        run: |
+          cd frontend
+          flutter pub get
+          flutter build windows --release
+      - name: Zip Windows build
+        run: |
+          Compress-Archive -Path "frontend/build/windows/x64/runner/Release/*" -DestinationPath "bailing-writer-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: bailing-writer-windows.zip
+
+  release:
+    needs: [build-backend, build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+          cp artifacts/backend-linux/bailing-linux-amd64 release/ 2>/dev/null || true
+          cp artifacts/android-apk/app-release.apk release/bailing-writer.apk 2>/dev/null || true
+          cp artifacts/windows-build/bailing-writer-windows.zip release/ 2>/dev/null || true
+          chmod +x release/bailing-linux-amd64 2>/dev/null || true
+          ls -la release/
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="nightly-$(date +%Y%m%d)-${{ github.run_id }}"
+          cd release
+          FILES=""
+          [ -f bailing-linux-amd64 ] && FILES="$FILES bailing-linux-amd64"
+          [ -f bailing-writer.apk ] && FILES="$FILES bailing-writer.apk"
+          [ -f bailing-writer-windows.zip ] && FILES="$FILES bailing-writer-windows.zip"
+          if [ -n "$FILES" ]; then
+            gh release create "$TAG" \
+              --title "百灵写作 Nightly Build ($TAG)" \
+              --notes "自动构建版本。包含 Android APK（未签名）、Windows 安装包、Linux 后端二进制。" \
+              $FILES
+          fi
