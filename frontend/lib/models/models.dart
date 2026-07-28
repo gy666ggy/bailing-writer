@@ -17,6 +17,7 @@ class Book {
   DateTime createdAt;
   DateTime updatedAt;
   DateTime? deletedAt;
+  bool dirty;
 
   Book({
     required this.id,
@@ -32,6 +33,7 @@ class Book {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.dirty = false,
   });
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
@@ -50,6 +52,7 @@ class Book {
         deletedAt: j['deleted_at'] != null
             ? DateTime.tryParse(j['deleted_at'])
             : null,
+        dirty: (j['dirty'] as num?)?.toInt() == 1,
       );
 
   Map<String, dynamic> toJson() => {
@@ -66,6 +69,7 @@ class Book {
         'created_at': createdAt.toIso8601String(),
         'updated_at': updatedAt.toIso8601String(),
         'deleted_at': deletedAt?.toIso8601String(),
+        'dirty': dirty ? 1 : 0,
       };
 
   Book copyWith({
@@ -80,6 +84,7 @@ class Book {
     int? wordCount,
     DateTime? updatedAt,
     DateTime? deletedAt,
+    bool? dirty,
   }) =>
       Book(
         id: id,
@@ -92,6 +97,7 @@ class Book {
         targetWords: targetWords ?? this.targetWords,
         sortOrder: sortOrder ?? this.sortOrder,
         wordCount: wordCount ?? this.wordCount,
+        dirty: dirty ?? this.dirty,
         createdAt: createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         deletedAt: deletedAt ?? this.deletedAt,
@@ -349,6 +355,15 @@ class ChapterVersion {
         note: j['note'] ?? '',
         createdAt: DateTime.tryParse(j['created_at'] ?? '') ?? DateTime.now(),
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'chapter_id': chapterId,
+        'content': content,
+        'word_count': wordCount,
+        'note': note,
+        'created_at': createdAt.toIso8601String(),
+      };
 }
 
 /// 同步请求/响应

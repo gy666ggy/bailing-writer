@@ -19,7 +19,7 @@ class AppTheme {
           backgroundColor: Color(0xFFFBF8F1),
           foregroundColor: Color(0xFF4E342E),
         ),
-        cardTheme: const CardThemeData(
+        cardTheme: const CardTheme(
           elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
@@ -47,7 +47,7 @@ class AppTheme {
           backgroundColor: Color(0xFF1E1E1E),
           foregroundColor: Color(0xFFEFEBE9),
         ),
-        cardTheme: const CardThemeData(
+        cardTheme: const CardTheme(
           elevation: 0,
           color: Color(0xFF2A2A2A),
           shape: RoundedRectangleBorder(
