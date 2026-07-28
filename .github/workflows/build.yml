@@ -55,12 +55,19 @@ jobs:
         with:
           flutter-version: '3.24.3'
           channel: 'stable'
+      - name: Setup Visual Studio 2022
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+          vsversion: 2022
       - name: Generate Windows platform files
         run: |
           cd frontend
           flutter config --enable-windows
           flutter create . --platforms=windows --org=com.bailing --project-name=bailing_writer
       - name: Build Windows
+        env:
+          CMAKE_GENERATOR: Visual Studio 17 2022
         run: |
           cd frontend
           flutter pub get
